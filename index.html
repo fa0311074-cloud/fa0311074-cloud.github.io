@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faizan Abdullah — Student • Web Developer • Blogger</title>
+<meta name="description" content="Faizan Abdullah's personal portfolio — journey, skills, projects and blog.">
+
+<!-- ========================================================
+     FONTS: Space Grotesk (display) + Inter (body) + JetBrains Mono (labels/data)
+======================================================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ========================================================
+   0. DESIGN TOKENS
+======================================================== */
+:root{
+  --bg:            #090c14;
+  --bg-2:          #0d111c;
+  --bg-3:          #0f1524;
+  --glass:         rgba(255,255,255,0.035);
+  --glass-hover:   rgba(255,255,255,0.06);
+  --border:        rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+
+  --text:          #e9edf5;
+  --text-dim:      #8d97ac;
+  --text-faint:    #5c6579;
+
+  --blue:          #4f8cff;
+  --blue-soft:     #7fb0ff;
+  --indigo:        #7c7ff2;
+  --cyan:          #52d8e8;
+
+  --grad-accent:   linear-gradient(135deg, var(--blue) 0%, var(--indigo) 100%);
+
+  --radius-s:  10px;
+  --radius-m:  16px;
+  --radius-l:  24px;
+
+  --ease: cubic-bezier(.16,.8,.24,1);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection{ background: var(--blue); color:#fff; }
+
+a{ color:inherit; text-decoration:none; }
+img{ max-width:100%; display:block; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+ul{ list-style:none; }
+
+:focus-visible{
+  outline: 2px solid var(--blue-soft);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.container{
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.eyebrow{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-soft);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom: 18px;
+}
+.eyebrow::before{
+  content:'';
+  width:22px; height:1px;
+  background: var(--blue-soft);
+  display:inline-block;
+}
+
+.section-title{
+  font-family: var(--font-display);
+  font-weight:600;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+.section-sub{
+  color: var(--text-dim);
+  font-size: 16px;
+  max-width: 540px;
+  margin-bottom: 56px;
+}
+
+section{ position:relative; padding: 130px 0; }
+
+/* ========================================================
+   1. LOADER
+======================================================== */
+#loader{
+  position:fixed; inset:0; z-index:9999;
+  background: var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  transition: opacity .7s var(--ease), visibility .7s var(--ease);
+}
+#loader.hidden{ opacity:0; visibility:hidden; }
+.loader-mark{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  display:flex; flex-direction:column; align-items:center; gap:18px;
+}
+.loader-bar{
+  width:140px; height:2px; background: rgba(255,255,255,0.08);
+  border-radius:2px; overflow:hidden;
+}
+.loader-bar span{
+  display:block; height:100%; width:0%;
+  background: var(--grad-accent);
+  animation: loadbar 1.1s var(--ease) forwards;
+}
+@keyframes loadbar{ to{ width:100%; } }
+
+/* ========================================================
+   2. SCROLL PROGRESS + TOP BUTTON
+======================================================== */
+#scroll-progress{
+  position:fixed; top:0; left:0; height:3px;
+  background: var(--grad-accent);
+  z-index: 1001;
+  width:0%;
+  box-shadow: 0 0 12px rgba(79,140,255,.7);
+}
+
+#to-top{
+  position:fixed; right:26px; bottom:26px;
+  width:46px; height:46px; border-radius:50%;
+  background: var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter: blur(12px);
+  display:flex; align-items:center; justify-content:center;
+  color: var(--text);
+  opacity:0; pointer-events:none; transform: translateY(10px);
+  transition: all .35s var(--ease);
+  z-index: 900;
+}
+#to-top.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+#to-top:hover{ background: var(--glass-hover); border-color: var(--border-strong); transform: translateY(-3px); }
+
+/* ========================================================
+   3. CURSOR GLOW (mouse-following)
+======================================================== */
+#cursor-glow{
+  position:fixed; top:0; left:0; width:520px; height:520px;
+  border-radius:50%; pointer-events:none; z-index:2;
+  background: radial-gradient(circle, rgba(79,140,255,0.12) 0%, rgba(79,140,255,0) 70%);
+  transform: translate(-50%,-50%);
+  transition: opacity .3s ease;
+  will-change: transform;
+}
+
+@media (max-width: 860px){ #cursor-glow{ display:none; } }
+
+/* ========================================================
+   4. NAV
+======================================================== */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:900;
+  padding: 22px 0;
+  transition: background .35s var(--ease), border-color .35s var(--ease), padding .35s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+header.scrolled{
+  background: rgba(9,12,20,0.72);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+nav{ display:flex; align-items:center; justify-content:space-between; }
+.logo{
+  font-family: var(--font-display); font-weight:600; font-size:18px; letter-spacing:-0.01em;
+  display:flex; align-items:center; gap:8px;
+}
+.logo-dot{ width:7px; height:7px; border-radius:50%; background: var(--grad-accent); box-shadow:0 0 10px var(--blue); }
+
+.nav-links{ display:flex; gap:38px; }
+.nav-links a{
+  font-size:14px; color: var(--text-dim); position:relative; padding:4px 0;
+  transition: color .25s ease;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:-2px; width:0; height:1px;
+  background: var(--blue-soft); transition: width .3s var(--ease);
+}
+.nav-links a:hover{ color: var(--text); }
+.nav-links a:hover::after{ width:100%; }
+
+.nav-cta{
+  font-family: var(--font-mono); font-size:13px;
+  padding: 9px 18px; border-radius: 100px;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  transition: all .3s var(--ease);
+}
+.nav-cta:hover{ background: var(--glass-hover); border-color: var(--blue-soft); }
+
+.burger{ display:none; flex-direction:column; gap:5px; z-index:950; }
+.burger span{ width:22px; height:2px; background:var(--text); border-radius:2px; transition: all .3s ease; }
+
+@media (max-width: 860px){
+  .nav-links, .nav-cta{ display:none; }
+  .burger{ display:flex; }
+  .nav-links.mobile-open{
+    display:flex; position:fixed; inset:0; top:0; background: rgba(7,9,15,0.98);
+    flex-direction:column; align-items:center; justify-content:center; gap:34px;
+    backdrop-filter: blur(20px);
+  }
+  .nav-links.mobile-open a{ font-size:22px; font-family: var(--font-display); }
+}
+
+/* ========================================================
+   5. HERO
+======================================================== */
+.hero{
+  min-height:100vh; display:flex; align-items:center;
+  position:relative; overflow:hidden; padding-top:110px;
+}
+
+.hero-bg{ position:absolute; inset:0; z-index:0; }
+.blob{
+  position:absolute; border-radius:50%; filter: blur(80px);
+  opacity:.55; will-change: transform;
+}
+.blob-a{ width:560px; height:560px; top:-160px; left:-120px; background: radial-gradient(circle, var(--blue) 0%, transparent 70%); animation: float-a 16s ease-in-out infinite; }
+.blob-b{ width:480px; height:480px; bottom:-180px; right:-100px; background: radial-gradient(circle, var(--indigo) 0%, transparent 70%); animation: float-b 20s ease-in-out infinite; }
+.blob-c{ width:340px; height:340px; top:40%; left:55%; background: radial-gradient(circle, var(--cyan) 0%, transparent 70%); opacity:.25; animation: float-c 24s ease-in-out infinite; }
+
+@keyframes float-a{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(60px,50px) scale(1.08);} }
+@keyframes float-b{ 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(-50px,-40px) scale(1.1);} }
+@keyframes float-c{ 0%,100%{ transform: translate(0,0);} 50%{ transform: translate(-70px,40px);} }
+
+.grid-overlay{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black 30%, transparent 75%);
+}
+
+#particles{ position:absolute; inset:0; z-index:1; }
+#particles span{
+  position:absolute; width:3px; height:3px; border-radius:50%;
+  background: var(--blue-soft); opacity:.5;
+  animation: drift linear infinite;
+}
+@keyframes drift{
+  from{ transform: translateY(0) translateX(0); opacity:0; }
+  10%{ opacity:.6; }
+  90%{ opacity:.6; }
+  to{ transform: translateY(-90vh) translateX(30px); opacity:0; }
+}
+
+.hero-inner{ position:relative; z-index:3; width:100%; }
+
+.hero-kicker{
+  font-family: var(--font-mono); font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  color: var(--blue-soft); margin-bottom:26px; display:flex; align-items:center; gap:10px;
+}
+.hero-kicker .pulse{
+  width:8px; height:8px; border-radius:50%; background: var(--blue-soft); position:relative;
+}
+.hero-kicker .pulse::after{
+  content:''; position:absolute; inset:0; border-radius:50%; background: var(--blue-soft);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse{ 0%{ transform:scale(1); opacity:.7;} 100%{ transform:scale(2.6); opacity:0;} }
+
+.hero h1{
+  font-family: var(--font-display); font-weight:700;
+  font-size: clamp(42px, 8vw, 92px);
+  letter-spacing:-0.03em; line-height:1.02;
+  max-width: 900px;
+}
+.hero h1 .reveal{ display:inline-block; overflow:hidden; }
+.hero h1 .reveal span{
+  display:inline-block; transform: translateY(110%);
+  animation: reveal-up .9s var(--ease) forwards;
+}
+@keyframes reveal-up{ to{ transform: translateY(0); } }
+
+.hero h1 .grad{
+  background: var(--grad-accent);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+
+.hero-role{
+  font-family: var(--font-mono); font-size: clamp(14px,2vw,17px);
+  color: var(--text-dim); margin-top:26px; letter-spacing:.02em;
+}
+.hero-role .sep{ color: var(--blue-soft); margin:0 10px; }
+
+.hero-tagline{
+  margin-top:22px; font-size: clamp(16px,2vw,19px); color: var(--text-dim);
+  max-width: 540px; font-weight:400;
+}
+
+.hero-actions{ margin-top:44px; display:flex; gap:16px; flex-wrap:wrap; }
+
+.btn{
+  font-family: var(--font-body); font-weight:600; font-size:14.5px;
+  padding: 15px 30px; border-radius: 100px; position:relative; overflow:hidden;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary{
+  background: var(--grad-accent); color:#060810;
+  box-shadow: 0 0 0 0 rgba(79,140,255,0.5);
+}
+.btn-primary:hover{ transform: translateY(-3px); box-shadow: 0 14px 30px -10px rgba(79,140,255,0.55); }
+.btn-ghost{
+  border:1px solid var(--border-strong); color: var(--text);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+}
+.btn-ghost:hover{ background: var(--glass-hover); transform: translateY(-3px); border-color: var(--blue-soft); }
+
+.hero-scroll{
+  position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  color: var(--text-faint); font-family: var(--font-mono); font-size:11px; letter-spacing:.1em;
+  z-index:3;
+}
+.hero-scroll .line{ width:1px; height:34px; background: linear-gradient(var(--blue-soft), transparent); animation: scrolldrop 1.8s ease-in-out infinite; }
+@keyframes scrolldrop{ 0%{ transform: scaleY(0); transform-origin:top; } 50%{ transform: scaleY(1); transform-origin:top; } 51%{ transform-origin:bottom;} 100%{ transform: scaleY(0); transform-origin:bottom; } }
+
+/* ========================================================
+   6. REVEAL ON SCROLL (generic)
+======================================================== */
+.reveal-up{ opacity:0; transform: translateY(34px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal-up.in{ opacity:1; transform: translateY(0); }
+.stagger > *{ transition-delay: calc(var(--i) * 90ms); }
+
+/* ========================================================
+   7. GLASS CARD (shared) + 3D TILT
+======================================================== */
+.glass{
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  backdrop-filter: blur(14px);
+  transition: transform .12s linear, border-color .3s ease, background .3s ease, box-shadow .3s ease;
+}
+.glass:hover{ border-color: var(--border-strong); background: var(--glass-hover); }
+.tilt{ transform-style: preserve-3d; will-change: transform; }
+
+/* ========================================================
+   8. ABOUT
+======================================================== */
+.about-grid{
+  display:grid; grid-template-columns: 0.85fr 1.15fr; gap:70px; align-items:center;
+}
+.about-visual{
+  aspect-ratio: 1/1.1; border-radius: var(--radius-l);
+  background: linear-gradient(155deg, rgba(79,140,255,.14), rgba(124,127,242,.06));
+  border:1px solid var(--border);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.about-visual::before{
+  content:''; position:absolute; width:200%; height:200%;
+  background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 1px, transparent 1px 26px);
+  animation: shift 12s linear infinite;
+}
+@keyframes shift{ from{ transform: translate(0,0);} to{ transform: translate(26px,26px);} }
+.about-visual .initials{
+  font-family: var(--font-display); font-weight:700; font-size:120px;
+  background: var(--grad-accent); -webkit-background-clip:text; background-clip:text; color:transparent;
+  position:relative; z-index:1;
+}
+
+.about-text p{ color: var(--text-dim); font-size:16.5px; margin-bottom:18px; max-width:560px; }
+.about-text strong{ color: var(--text); font-weight:600; }
+
+.about-facts{ display:grid; grid-template-columns: repeat(2,1fr); gap:16px; margin-top:32px; }
+.fact{ padding:18px 20px; }
+.fact-num{ font-family: var(--font-mono); font-size:22px; color: var(--blue-soft); }
+.fact-label{ font-size:13px; color: var(--text-dim); margin-top:4px; }
+
+@media (max-width: 860px){
+  .about-grid{ grid-template-columns:1fr; gap:44px; }
+  .about-visual{ max-width:280px; margin:0 auto; }
+}
+
+/* ========================================================
+   9. SKILLS
+======================================================== */
+.skills-grid{
+  display:grid; grid-template-columns: repeat(4,1fr); gap:18px;
+}
+.skill-card{
+  padding: 28px 22px; cursor:pointer;
+}
+.skill-icon{
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  background: rgba(79,140,255,0.1); color: var(--blue-soft);
+  margin-bottom:20px; font-family: var(--font-mono); font-weight:600; font-size:14px;
+}
+.skill-name{ font-family: var(--font-display); font-weight:600; font-size:17px; margin-bottom:6px; }
+.skill-tag{ font-family: var(--font-mono); font-size:11.5px; color: var(--text-faint); text-transform:uppercase; letter-spacing:.06em; }
+
+@media (max-width: 860px){ .skills-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px){ .skills-grid{ grid-template-columns: 1fr; } }
+
+/* ========================================================
+   10. PROJECTS
+======================================================== */
+.projects-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:26px; }
+.project-card{ overflow:hidden; }
+.project-media{
+  aspect-ratio: 16/10; position:relative; overflow:hidden;
+  background: linear-gradient(135deg, var(--bg-3), var(--bg-2));
+}
+.project-media .ph{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family: var(--font-mono); font-size:12px; letter-spacing:.1em; color: var(--text-faint);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(79,140,255,.16), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(124,127,242,.14), transparent 55%);
+}
+.project-card:hover .project-media img,
+.project-card:hover .project-media .ph{ transform: scale(1.05); }
+.project-media img, .project-media .ph{ transition: transform .6s var(--ease); width:100%; height:100%; object-fit:cover; }
+
+.project-body{ padding:26px 26px 28px; }
+.project-title{ font-family: var(--font-display); font-weight:600; font-size:19px; margin-bottom:8px; }
+.project-desc{ color: var(--text-dim); font-size:14.5px; margin-bottom:18px; }
+.project-stack{ display:flex; gap:8px; flex-wrap:wrap; }
+.chip{
+  font-family: var(--font-mono); font-size:11px; padding:5px 11px; border-radius:100px;
+  border:1px solid var(--border); color: var(--text-dim);
+}
+
+@media (max-width: 860px){ .projects-grid{ grid-template-columns:1fr; } }
+
+/* ========================================================
+   11. BLOG
+======================================================== */
+.blog-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:22px; }
+.blog-card{ padding:26px; display:flex; flex-direction:column; height:100%; }
+.blog-date{ font-family: var(--font-mono); font-size:11.5px; color: var(--blue-soft); margin-bottom:14px; }
+.blog-title{ font-family: var(--font-display); font-weight:600; font-size:17px; margin-bottom:10px; line-height:1.35; }
+.blog-excerpt{ color: var(--text-dim); font-size:14px; margin-bottom:20px; flex:1; }
+.blog-link{ font-family: var(--font-mono); font-size:12.5px; color: var(--text); display:flex; align-items:center; gap:6px; }
+.blog-link svg{ transition: transform .3s var(--ease); }
+.blog-card:hover .blog-link svg{ transform: translateX(4px); }
+
+@media (max-width: 860px){ .blog-grid{ grid-template-columns:1fr; } }
+
+/* ========================================================
+   12. TIMELINE
+======================================================== */
+.timeline{ position:relative; max-width:720px; margin-top:20px; }
+.timeline::before{
+  content:''; position:absolute; left:15px; top:6px; bottom:6px; width:1px;
+  background: linear-gradient(var(--border-strong), var(--border) 90%, transparent);
+}
+.tl-item{ position:relative; padding-left:56px; margin-bottom:44px; }
+.tl-item:last-child{ margin-bottom:0; }
+.tl-dot{
+  position:absolute; left:6px; top:2px; width:19px; height:19px; border-radius:50%;
+  background: var(--bg); border:1px solid var(--border-strong);
+  display:flex; align-items:center; justify-content:center;
+}
+.tl-dot::after{ content:''; width:7px; height:7px; border-radius:50%; background: var(--grad-accent); }
+.tl-step{ font-family: var(--font-mono); font-size:11px; color: var(--text-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+.tl-title{ font-family: var(--font-display); font-weight:600; font-size:18px; margin-bottom:6px; }
+.tl-desc{ color: var(--text-dim); font-size:14.5px; max-width:520px; }
+
+/* ========================================================
+   13. CONTACT
+======================================================== */
+.contact-wrap{
+  display:grid; grid-template-columns: 1fr 1fr; gap:60px; align-items:center;
+}
+.contact-list{ display:flex; flex-direction:column; gap:14px; margin-top:34px; }
+.contact-row{
+  display:flex; align-items:center; gap:16px; padding:18px 20px;
+}
+.contact-icon{
+  width:38px; height:38px; border-radius:10px; background: rgba(79,140,255,.1);
+  color: var(--blue-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.contact-row .lbl{ font-family: var(--font-mono); font-size:11px; color: var(--text-faint); text-transform:uppercase; letter-spacing:.08em; }
+.contact-row .val{ font-size:15px; margin-top:2px; }
+
+.contact-panel{ padding:44px; text-align:center; }
+.contact-panel h3{ font-family: var(--font-display); font-size:24px; margin-bottom:12px; }
+.contact-panel p{ color: var(--text-dim); font-size:14.5px; margin-bottom:26px; }
+
+@media (max-width: 860px){ .contact-wrap{ grid-template-columns:1fr; gap:36px; } }
+
+/* ========================================================
+   14. FOOTER
+======================================================== */
+footer{
+  padding: 40px 0; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+}
+footer p{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-faint); }
+.footer-social{ display:flex; gap:18px; }
+.footer-social a{ color: var(--text-dim); transition: color .25s ease; }
+.footer-social a:hover{ color: var(--blue-soft); }
+
+@media (max-width: 600px){
+  section{ padding: 90px 0; }
+  .container{ padding: 0 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-mark">
+    <span>LOADING&nbsp;PORTFOLIO</span>
+    <div class="loader-bar"><span></span></div>
+  </div>
+</div>
+
+<div id="scroll-progress"></div>
+<div id="cursor-glow"></div>
+
+<!-- ============ NAV ============ -->
+<header id="site-header">
+  <div class="container">
+    <nav>
+      <a href="#top" class="logo"><span class="logo-dot"></span>Faizan Abdullah</a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#journey">Journey</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a href="#contact" class="nav-cta">Get in touch</a>
+      <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div id="particles"></div>
+
+  <div class="container hero-inner">
+    <p class="hero-kicker"><span class="pulse"></span>Available for opportunities</p>
+
+    <h1>
+      <span class="reveal"><span style="animation-delay:.05s">Faizan</span></span>
+      <span class="reveal"><span class="grad" style="animation-delay:.16s">Abdullah</span></span>
+    </h1>
+
+    <p class="hero-role">Student <span class="sep">•</span> Web Developer <span class="sep">•</span> Blogger</p>
+    <p class="hero-tagline">Turning ideas into beautiful digital experiences.</p>
+
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-ghost">Contact Me</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll"><span>SCROLL</span><span class="line"></span></div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal-up">
+        <span class="initials">FA</span>
+      </div>
+      <div class="about-text reveal-up">
+        <p class="eyebrow">About Me</p>
+        <h2 class="section-title">A student building a career, one project at a time.</h2>
+        <p>I'm <strong>Faizan Abdullah</strong>, a passionate student with a growing interest in <strong>web development</strong>. I enjoy learning new technologies and figuring out how things work under the hood — from a clean CSS layout to a script that finally clicks into place.</p>
+        <p>I care about <strong>clean, modern design</strong> as much as clean code. Design and technology sit close together for me — I like websites that feel simple to use and look intentional, not accidental.</p>
+        <p>This site is where I document that process: what I'm learning, what I'm building, and where I'm headed next.</p>
+
+        <div class="about-facts">
+          <div class="fact glass"><div class="fact-num">7+</div><div class="fact-label">Skills in progress</div></div>
+          <div class="fact glass"><div class="fact-num">4</div><div class="fact-label">Projects built</div></div>
+          <div class="fact glass"><div class="fact-num">2026</div><div class="fact-label">Journey started</div></div>
+          <div class="fact glass"><div class="fact-num">PK</div><div class="fact-label">Based in Pakistan</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS ============ -->
+<section id="skills">
+  <div class="container">
+    <p class="eyebrow reveal-up">Skills</p>
+    <h2 class="section-title reveal-up">Tools I reach for.</h2>
+    <p class="section-sub reveal-up">Still growing this list — currently spending most of my time here.</p>
+
+    <div class="skills-grid stagger">
+      <div class="skill-card glass tilt reveal-up" style="--i:0"><div class="skill-icon">&lt;/&gt;</div><div class="skill-name">HTML</div><div class="skill-tag">Markup</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:1"><div class="skill-icon">{ }</div><div class="skill-name">CSS</div><div class="skill-tag">Styling</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:2"><div class="skill-icon">JS</div><div class="skill-name">JavaScript</div><div class="skill-tag">Behaviour</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:3"><div class="skill-icon">Py</div><div class="skill-name">Python</div><div class="skill-tag">Scripting</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:4"><div class="skill-icon">B</div><div class="skill-name">Blogger</div><div class="skill-tag">Publishing</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:5"><div class="skill-icon">git</div><div class="skill-name">Git &amp; GitHub</div><div class="skill-tag">Version control</div></div>
+      <div class="skill-card glass tilt reveal-up" style="--i:6"><div class="skill-icon">UX</div><div class="skill-name">UI / UX Basics</div><div class="skill-tag">Design</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<section id="projects">
+  <div class="container">
+    <p class="eyebrow reveal-up">Projects</p>
+    <h2 class="section-title reveal-up">Things I've built.</h2>
+    <p class="section-sub reveal-up">A few projects from along the way — more in progress.</p>
+
+    <div class="projects-grid stagger">
+      <div class="project-card glass reveal-up" style="--i:0">
+        <div class="project-media"><div class="ph">PORTFOLIO — 01</div></div>
+        <div class="project-body">
+          <div class="project-title">Personal Portfolio Website</div>
+          <p class="project-desc">This site — a dark, minimal home for my journey, skills and work.</p>
+          <div class="project-stack"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span></div>
+        </div>
+      </div>
+      <div class="project-card glass reveal-up" style="--i:1">
+        <div class="project-media"><div class="ph">LANDING PAGE — 02</div></div>
+        <div class="project-body">
+          <div class="project-title">Responsive Landing Page</div>
+          <p class="project-desc">A fully responsive landing page built from scratch, mobile-first.</p>
+          <div class="project-stack"><span class="chip">HTML</span><span class="chip">CSS</span></div>
+        </div>
+      </div>
+      <div class="project-card glass reveal-up" style="--i:2">
+        <div class="project-media"><div class="ph">WEATHER APP — 03</div></div>
+        <div class="project-body">
+          <div class="project-title">Weather App</div>
+          <p class="project-desc">A small JavaScript app that fetches and displays live weather data.</p>
+          <div class="project-stack"><span class="chip">JavaScript</span><span class="chip">API</span></div>
+        </div>
+      </div>
+      <div class="project-card glass reveal-up" style="--i:3">
+        <div class="project-media"><div class="ph">BLOG — 04</div></div>
+        <div class="project-body">
+          <div class="project-title">Blog Website</div>
+          <p class="project-desc">A Blogger-based blog documenting what I'm learning as I go.</p>
+          <div class="project-stack"><span class="chip">Blogger</span><span class="chip">HTML</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BLOG ============ -->
+<section id="blog">
+  <div class="container">
+    <p class="eyebrow reveal-up">Blog</p>
+    <h2 class="section-title reveal-up">Recent posts.</h2>
+    <p class="section-sub reveal-up">Notes from the journey — swap these for your live Blogger feed.</p>
+
+    <div class="blog-grid stagger">
+      <article class="blog-card glass reveal-up" style="--i:0">
+        <div class="blog-date">JUL 2026</div>
+        <div class="blog-title">Why I'm starting this journey in public</div>
+        <p class="blog-excerpt">The reasons behind documenting every step, mistake and milestone.</p>
+        <a href="#" class="blog-link">Read post <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      </article>
+      <article class="blog-card glass reveal-up" style="--i:1">
+        <div class="blog-date">JUL 2026</div>
+        <div class="blog-title">First month of learning web development</div>
+        <p class="blog-excerpt">What clicked, what didn't, and what I'd do differently.</p>
+        <a href="#" class="blog-link">Read post <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      </article>
+      <article class="blog-card glass reveal-up" style="--i:2">
+        <div class="blog-date">JUN 2026</div>
+        <div class="blog-title">Building my first responsive layout</div>
+        <p class="blog-excerpt">A breakdown of the layout, the bugs, and the fixes.</p>
+        <a href="#" class="blog-link">Read post <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LEARNING JOURNEY (Timeline) ============ -->
+<section id="journey">
+  <div class="container">
+    <p class="eyebrow reveal-up">Learning Journey</p>
+    <h2 class="section-title reveal-up">How I got here.</h2>
+    <p class="section-sub reveal-up">A timeline of the path so far — in order, because order matters here.</p>
+
+    <div class="timeline">
+      <div class="tl-item reveal-up" style="--i:0">
+        <div class="tl-dot"></div>
+        <div class="tl-step">Step 01</div>
+        <div class="tl-title">Started learning web development</div>
+        <p class="tl-desc">Decided to commit to learning how the web actually works.</p>
+      </div>
+      <div class="tl-item reveal-up" style="--i:1">
+        <div class="tl-dot"></div>
+        <div class="tl-step">Step 02</div>
+        <div class="tl-title">Learned HTML &amp; CSS</div>
+        <p class="tl-desc">Built the foundation — structure first, then style.</p>
+      </div>
+      <div class="tl-item reveal-up" style="--i:2">
+        <div class="tl-dot"></div>
+        <div class="tl-step">Step 03</div>
+        <div class="tl-title">Learned JavaScript</div>
+        <p class="tl-desc">Started making pages interactive instead of static.</p>
+      </div>
+      <div class="tl-item reveal-up" style="--i:3">
+        <div class="tl-dot"></div>
+        <div class="tl-step">Step 04</div>
+        <div class="tl-title">Built portfolio projects</div>
+        <p class="tl-desc">Turned learning into real, working projects.</p>
+      </div>
+      <div class="tl-item reveal-up" style="--i:4">
+        <div class="tl-dot"></div>
+        <div class="tl-step">Step 05</div>
+        <div class="tl-title">Started blogging</div>
+        <p class="tl-desc">Began writing about the process — this site included.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-wrap">
+      <div class="reveal-up">
+        <p class="eyebrow">Contact</p>
+        <h2 class="section-title">Let's talk.</h2>
+        <p class="section-sub" style="margin-bottom:0;">Open to opportunities, collaborations, or just a good conversation about code.</p>
+
+        <div class="contact-list">
+          <div class="contact-row glass">
+            <div class="contact-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg></div>
+            <div><div class="lbl">Email</div><div class="val">faizan.abdullah@example.com</div></div>
+          </div>
+          <div class="contact-row glass">
+            <div class="contact-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.98 5.24.98 11.52c0 4.86 3.16 8.98 7.54 10.43.55.1.75-.24.75-.53 0-.26-.01-1.13-.02-2.04-3.07.67-3.72-1.3-3.72-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.7.08-.68.08-.68 1.11.08 1.7 1.15 1.7 1.15.98 1.7 2.58 1.21 3.2.92.1-.72.39-1.21.7-1.49-2.45-.28-5.03-1.23-5.03-5.47 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.4.11-2.92 0 0 .93-.3 3.05 1.14a10.5 10.5 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.52.22 2.64.11 2.92.71.78 1.14 1.77 1.14 2.98 0 4.25-2.59 5.19-5.05 5.46.4.35.75 1.03.75 2.08 0 1.5-.01 2.71-.01 3.08 0 .29.2.64.76.53 4.38-1.45 7.53-5.57 7.53-10.43C23.02 5.24 18.27.5 12 .5z"/></svg></div>
+            <div><div class="lbl">GitHub</div><div class="val">github.com/faizanabdullah</div></div>
+          </div>
+          <div class="contact-row glass">
+            <div class="contact-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor" stroke="none"/></svg></div>
+            <div><div class="lbl">Instagram</div><div class="val">@faizan.abdullah</div></div>
+          </div>
+          <div class="contact-row glass">
+            <div class="contact-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <div><div class="lbl">Location</div><div class="val">Pakistan</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-panel glass reveal-up">
+        <h3>Say hello 👋</h3>
+        <p>The fastest way to reach me is by email — I read every message.</p>
+        <a href="mailto:faizan.abdullah@example.com" class="btn btn-primary" style="width:100%; justify-content:center;">Send an Email</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+    <p>Designed &amp; Developed by Faizan Abdullah</p>
+    <div class="footer-social">
+      <a href="mailto:faizan.abdullah@example.com" aria-label="Email"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 6l-10 7L2 6"/><path d="M2 6h20v12H2z"/></svg></a>
+      <a href="#" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.98 5.24.98 11.52c0 4.86 3.16 8.98 7.54 10.43.55.1.75-.24.75-.53 0-.26-.01-1.13-.02-2.04-3.07.67-3.72-1.3-3.72-1.3-.5-1.28-1.23-1.62-1.23-1.62-1-.7.08-.68.08-.68 1.11.08 1.7 1.15 1.7 1.15.98 1.7 2.58 1.21 3.2.92.1-.72.39-1.21.7-1.49-2.45-.28-5.03-1.23-5.03-5.47 0-1.21.43-2.2 1.14-2.98-.11-.28-.5-1.4.11-2.92 0 0 .93-.3 3.05 1.14a10.5 10.5 0 0 1 5.55 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.52.22 2.64.11 2.92.71.78 1.14 1.77 1.14 2.98 0 4.25-2.59 5.19-5.05 5.46.4.35.75 1.03.75 2.08 0 1.5-.01 2.71-.01 3.08 0 .29.2.64.76.53 4.38-1.45 7.53-5.57 7.53-10.43C23.02 5.24 18.27.5 12 .5z"/></svg></a>
+      <a href="#" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<button id="to-top" aria-label="Scroll to top">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+/* ============================================================
+   LOADER
+============================================================ */
+window.addEventListener('load', () => {
+  const loader = document.getElementById('loader');
+  setTimeout(() => loader.classList.add('hidden'), 500);
+});
+
+/* ============================================================
+   HEADER: scrolled state + scroll progress + to-top button
+============================================================ */
+const header = document.getElementById('site-header');
+const progress = document.getElementById('scroll-progress');
+const toTop = document.getElementById('to-top');
+
+function onScroll(){
+  const y = window.scrollY;
+  header.classList.toggle('scrolled', y > 40);
+  toTop.classList.toggle('show', y > 600);
+
+  const h = document.documentElement;
+  const scrollPct = (h.scrollTop || document.body.scrollTop) / ((h.scrollHeight || document.body.scrollHeight) - h.clientHeight) * 100;
+  progress.style.width = scrollPct + '%';
+}
+document.addEventListener('scroll', onScroll, { passive:true });
+onScroll();
+
+toTop.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+/* ============================================================
+   MOBILE MENU
+============================================================ */
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('nav-links');
+burger.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('mobile-open');
+  burger.setAttribute('aria-expanded', open);
+});
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  navLinks.classList.remove('mobile-open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============================================================
+   MOUSE-FOLLOWING GLOW
+============================================================ */
+const glow = document.getElementById('cursor-glow');
+let gx = window.innerWidth/2, gy = window.innerHeight/2, cx = gx, cy = gy;
+window.addEventListener('mousemove', e => { gx = e.clientX; gy = e.clientY; });
+(function animateGlow(){
+  cx += (gx - cx) * 0.12;
+  cy += (gy - cy) * 0.12;
+  glow.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animateGlow);
+})();
+
+/* ============================================================
+   FLOATING PARTICLES (generated once)
+============================================================ */
+const particlesEl = document.getElementById('particles');
+const PARTICLE_COUNT = window.innerWidth < 700 ? 16 : 34;
+for(let i=0;i<PARTICLE_COUNT;i++){
+  const p = document.createElement('span');
+  const left = Math.random()*100;
+  const duration = 10 + Math.random()*14;
+  const delay = Math.random()*14;
+  const size = 1.5 + Math.random()*2.5;
+  p.style.left = left + '%';
+  p.style.bottom = '-10px';
+  p.style.width = size+'px';
+  p.style.height = size+'px';
+  p.style.animationDuration = duration+'s';
+  p.style.animationDelay = delay+'s';
+  particlesEl.appendChild(p);
+}
+
+/* ============================================================
+   SCROLL-TRIGGERED REVEAL
+============================================================ */
+const revealEls = document.querySelectorAll('.reveal-up');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+revealEls.forEach(el => io.observe(el));
+
+/* ============================================================
+   3D TILT ON GLASS CARDS
+============================================================ */
+document.querySelectorAll('.tilt').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(700px) rotateX(${py * -8}deg) rotateY(${px * 8}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+/* ============================================================
+   PARALLAX BACKGROUND BLOBS ON SCROLL
+============================================================ */
+const blobs = document.querySelectorAll('.blob');
+document.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  blobs.forEach((b, i) => {
+    b.style.transform += ` translateY(${y * (0.04 + i*0.02)}px)`;
+  });
+}, { passive:true });
+
+/* ============================================================
+   SMOOTH ANCHOR SCROLL (with header offset)
+============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e){
+    const id = this.getAttribute('href');
+    if(id.length < 2) return;
+    const target = document.querySelector(id);
+    if(!target) return;
+    e.preventDefault();
+    const offset = 80;
+    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior:'smooth' });
+  });
+});
+</script>
+</body>
+</html>
